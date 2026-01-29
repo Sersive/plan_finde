@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aniversario 50: Catálogo Boutique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #a67c52; --dark: #1a1a1a; --cream: #fdfaf6; --shadow: rgba(0,0,0,0.1); }
+        body { margin: 0; font-family: 'Lato', sans-serif; background: var(--cream); color: var(--dark); line-height: 1.6; }
+        header { padding: 40px 20px; text-align: center; background: white; border-bottom: 3px solid var(--gold); box-shadow: 0 2px 10px var(--shadow); }
+        h1 { font-family: 'Playfair Display', serif; margin: 0; font-size: 2rem; }
+        .subtitle { color: var(--gold); letter-spacing: 2px; text-transform: uppercase; font-size: 0.8rem; font-weight: 700; margin-top: 10px; }
+
+        /* Contenedor del Mapa */
+        .map-section { max-width: 800px; margin: 30px auto; padding: 20px; position: relative; background: white; border-radius: 15px; box-shadow: 0 10px 30px var(--shadow); }
+        svg { width: 100%; height: auto; }
+        .cat-path { fill: #f0ebe4; stroke: #c49a6c; stroke-width: 1.2; }
+        
+        /* Pins interactivos */
+        .pin { fill: var(--gold); stroke: white; stroke-width: 2; cursor: pointer; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .pin:hover { fill: var(--dark); r: 10; }
+        .pin-label { font-size: 11px; fill: #777; font-weight: 600; pointer-events: none; }
+
+        /* Panel Lateral (Modal) */
+        .modal { position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; z-index: 1000; backdrop-filter: blur(5px); }
+        .modal-content { position: absolute; right: 0; top: 0; width: 90%; max-width: 500px; height: 100%; background: white; padding: 50px 30px; overflow-y: auto; box-sizing: border-box; transform: translateX(100%); transition: 0.4s ease; }
+        .modal.active { display: block; }
+        .modal.active .modal-content { transform: translateX(0); }
+        .close-btn { position: absolute; top: 20px; left: 20px; font-size: 1.8rem; border: none; background: none; cursor: pointer; color: var(--gold); }
+
+        /* Contenido del Plan */
+        .plan-header h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin: 10px 0; border-bottom: 2px solid var(--gold); display: inline-block; }
+        .itinerary-day { margin-top: 25px; }
+        .day-tag { font-weight: 700; color: var(--gold); text-transform: uppercase; font-size: 0.8rem; display: block; border-left: 3px solid var(--gold); padding-left: 10px; }
+        .day-text { margin: 8px 0 20px 15px; font-size: 0.95rem; color: #444; }
+        .price-tag { background: var(--cream); padding: 20px; border-radius: 10px; font-weight: 700; text-align: center; font-size: 1.2rem; border: 1px dashed var(--gold); margin: 30px 0; }
+        .btn-wa { display: block; width: 100%; padding: 18px; background: #25D366; color: white; text-align: center; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 1rem; box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3); }
+
+        /* Tabla Comparativa */
+        .summary { max-width: 900px; margin: 50px auto; padding: 30px; background: white; border-radius: 15px; box-shadow: 0 10px 30px var(--shadow); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: var(--gold); color: white; padding: 15px; text-align: left; font-family: 'Playfair Display', serif; }
+        td { padding: 15px; border-bottom: 1px solid #eee; vertical-align: top; font-size: 0.9rem; }
+        .pro { color: #1b4332; font-weight: 700; }
+        .con { color: #780000; font-weight: 700; }
+
+        @media (max-width: 600px) { .modal-content { width: 100%; } .summary { padding: 15px; overflow-x: auto; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Aniversario 50</h1>
+    <p class="subtitle">Catálogo de Experiencias Slow en Cataluña</p>
+</header>
+
+<div class="map-section">
+    <svg viewBox="0 0 500 450" xmlns="http://www.w3.org/2000/svg">
+        <path class="cat-path" d="M430,100 L450,130 L460,170 L450,210 L430,250 L400,285 L360,315 L310,335 L250,355 L180,380 L130,410 L100,390 L70,340 L55,290 L70,230 L95,170 L130,110 L170,60 L220,35 L310,30 L390,55 L430,100 Z" />
+        
+        <circle class="pin" cx="305" cy="275" r="7" onclick="openPlan(1)" /> <text x="315" y="278" class="pin-label">Penedès</text>
+        <circle class="pin" cx="210" cy="315" r="7" onclick="openPlan(2)" /> <text x="165" y="325" class="pin-label">Priorat</text>
+        <circle class="pin" cx="345" cy="155" r="7" onclick="openPlan(3)" /> <text x="355" y="158" class="pin-label">Montseny</text>
+        <circle class="pin" cx="315" cy="235" r="7" onclick="openPlan(4)" /> <text x="325" y="238" class="pin-label">S. Cugat</text>
+        <circle class="pin" cx="140" cy="395" r="7" onclick="openPlan(5)" /> <text x="150" y="410" class="pin-label">Delta Ebre</text>
+        <circle class="pin" cx="440" cy="155" r="7" onclick="openPlan(6)" /> <text x="385" y="145" class="pin-label">C. Brava</text>
+        <circle class="pin" cx="270" cy="305" r="7" onclick="openPlan(7)" /> <text x="255" y="325" class="pin-label">Altafulla</text>
+    </svg>
+    <p style="text-align:center; font-size:0.8rem; color:#888; margin-top:15px;">Haz clic en los puntos dorados para explorar</p>
+</div>
+
+<div class="summary">
+    <h3 style="text-align:center; font-family:'Playfair Display'; font-size:1.5rem;">Resumen de Opciones</h3>
+    <table id="summary-table">
+        <thead>
+            <tr><th>Experiencia</th><th>Puntos Fuertes (PRO)</th><th>A tener en cuenta (CON)</th></tr>
+        </thead>
+        <tbody id="summary-body"></tbody>
+    </table>
+</div>
+
+<div class="modal" id="modal" onclick="this.classList.remove('active')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="close-btn" onclick="document.getElementById('modal').classList.remove('active')">✕</button>
+        <div id="modal-data"></div>
+    </div>
+</div>
+
+<script>
+    // 1. Datos de los Planes
+    const plans = {
+        1: { title: "Perfume y Viñedos", zone: "Penedès", cost: "190€ / persona", fri: "Llegada a la Masía Vallfort (S. XVII). Cena informal bajo las estrellas en el patio con productos artesanos de Vilafranca.", sat: "**Mañana (11h):** Taller privado de perfumería creativa. Cada uno crea su aroma. **Comida:** Brasas en 'Cal Gregori'. **Tarde:** Tiempo libre y piscina.", sun: "Visita a bodega familiar de Cava tradicional. Brunch de despedida y regreso.", pro: "Originalidad (Taller de Perfume)", con: "Interior, sin vistas al mar" },
+        2: { title: "Vino Heroico 4x4", zone: "Priorat", cost: "215€ / persona", fri: "Check-in en Gratallops (Casa Cal Campana). Cena en 'Brots' (Menú autor) o 'Celler de l'Aspic'.", sat: "**Mañana:** Ruta 4x4 por los viñedos verticales con cata en el punto más alto del 'costar'. **Tarde:** Cata de aceites en el molino de Siurana.", sun: "Visita al pueblo histórico de Siurana (vistas de vértigo). Comida local y regreso.", pro: "Vinos de prestigio mundial", con: "Carreteras muy sinuosas" },
+        3: { title: "Baño de Bosque Sagrado", zone: "Montseny", cost: "165€ / persona", fri: "Llegada a Villa Viladrau. Noche de chimenea, charla y calma.", sat: "**Mañana (10h):** Shinrin-Yoku (Baño de bosque guiado) para reconectar. **Comida:** Hostal de la Glòria. **Tarde:** Taller de cocina artesana.", sun: "Paseo por las fuentes de castaños centenarios y regreso pausado.", pro: "Máxima relajación y salud", con: "Poco dinamismo social" },
+        4: { title: "Misticismo Nocturno", zone: "Sant Cugat", cost: "140€ / persona", fri: "Instalación en masía privada de Collserola. Cena barbacoa de grupo.", sat: "**Mañana:** Paseo suave por el parque natural. **Noche:** Visita VIP exclusiva al Claustro del Monasterio (puerta cerrada) con historiador.", sun: "Brunch tardío en la masía y regreso (logística mínima de 20 min).", pro: "Exclusividad cultural VIP", con: "Poca sensación de 'viaje'" },
+        5: { title: "Slow Delta & Arroz", zone: "Delta de l'Ebre", cost: "155€ / persona", fri: "Dormir en una 'Barraca' tradicional de lujo. Cena de marisco en el puerto de Deltebre.", sat: "**Mañana:** Taller de arroz a leña in situ. **Tarde:** Alquiler de bicis para ver flamencos en el Trabucador.", sun: "Navegación en barca de perchar por la laguna y comida de arroz.", pro: "Paisaje exótico y económico", con: "Distancia (2h) y mosquitos" },
+        6: { title: "Llaüt y Calas Vírgenes", zone: "Costa Brava", cost: "260€ / persona", fri: "Llegada a Cadaqués. Cena en 'Compartir' (vanguardia) o tapeo bohemio en el paseo.", sat: "**10h-14h:** Navegación privada en Llaüt clásico (madera). Snorkel y catering mediterráneo a bordo.", sun: "Visita a la Casa de Dalí y paseo por el Faro de Cap de Creus.", pro: "Experiencia Premium y estética", con: "Precio más elevado" },
+        7: { title: "Pintura y Malvasía", zone: "Altafulla", cost: "175€ / persona", fri: "Casa señorial frente al mar. Cena marinera en 'Voramar Cal Vitali'.", sat: "**Mañana:** Taller de pintura frente al Castillo de Tamarit con cata de Malvasía fresca.", sun: "Caminata por el camino de ronda hasta Cala Jovera. Comida y vuelta.", pro: "Creatividad y relax visual", con: "Pueblo muy familiar/parado" }
+    };
+
+    // 2. Lógica de Navegación
+    function openPlan(id) {
+        const p = plans[id];
+        const modal = document.getElementById('modal');
+        document.getElementById('modal-data').innerHTML = `
+            <div class="plan-header"><h2>${p.title}</h2><p style="color:var(--gold); font-weight:700;">📍 ${p.zone}</p></div>
+            <div class="itinerary-day"><span class="day-tag">Viernes</span><p class="day-text">${p.fri}</p></div>
+            <div class="itinerary-day"><span class="day-tag">Sábado (Evento Central)</span><p class="day-text">${p.sat}</p></div>
+            <div class="itinerary-day"><span class="day-tag">Domingo</span><p class="day-text">${p.sun}</p></div>
+            <div class="price-tag">Estimación: ${p.cost}</div>
+            <p style="font-size:0.75rem; color:#999; text-align:center;">*Presupuesto basado en grupo de 10-12 pax (Incluye 2 noches alojamiento + actividad principal).</p>
+            <a href="https://wa.me/?text=He%20visto%20el%20plan%20de%20${encodeURIComponent(p.title)}%20para%20el%20aniversario%20y%20me%20encanta!%20¿Qué%20decís?" class="btn-wa" target="_blank">Votar en WhatsApp</a>
+        `;
+        modal.classList.add('active');
+    }
+
+    // 3. Rellenar Tabla Resumen
+    const tableBody = document.getElementById('summary-body');
+    let rows = "";
+    for(const key in plans) {
+        rows += `<tr>
+            <td><strong>${plans[key].title}</strong><br><small>${plans[key].zone}</small></td>
+            <td class="pro">${plans[key].pro}</td>
+            <td class="con">${plans[key].con}</td>
+        </tr>`;
+    }
+    tableBody.innerHTML = rows;
+</script>
+
+</body>
+</html>
